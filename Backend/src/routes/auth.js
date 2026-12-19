@@ -1,0 +1,63 @@
+const router = require("express").Router();
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const User = require("../models/User");
+const { jwtSecret } = require("../config/env");
+const { requireAuth } = require("../middleware/auth");
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const signToken = (user) =>
+  jwt.sign(
+    { id: user._id, role: user.role, name: user.name, email: user.email },
+    jwtSecret,
+    { expiresIn: "1d" }
+  );
+
+const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role });
+
+router.post("/register", async (req, res) => {
+  const { name, email, password, role } = req.body || {};
+
+  if (![name, email, password, role].every((v) => typeof v === "string" && v.trim())) {
+    return res.status(400).json({ message: "All fields are required" });
+  }
+  if (!EMAIL_RE.test(email)) return res.status(400).json({ message: "Invalid email address" });
+  if (password.length < 8) {
+    return res.status(400).json({ message: "Password must be at least 8 characters" });
+  }
+  if (!["doctor", "patient"].includes(role)) {
+    return res.status(400).json({ message: "Role must be doctor or patient" });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+  if (await User.exists({ email: normalizedEmail })) {
+    return res.status(409).json({ message: "User already exists" });
+  }
+
+  const hashed = await bcrypt.hash(password, 12);
+  await User.create({ name: name.trim(), email: normalizedEmail, password: hashed, role });
+  res.status(201).json({ message: "User registered successfully" });
+});
+
+router.post("/login", async (req, res) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "Email and password are required" });
+  }
+
+  const user = await User.findOne({ email: email.trim().toLowerCase() });
+  // Same message for unknown user / wrong password so emails can't be enumerated
+  const valid = user && (await bcrypt.compare(password, user.password));
+  if (!valid) return res.status(401).json({ message: "Invalid email or password" });
+
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+router.get("/me", requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ message: "User no longer exists" });
+  res.json({ user: publicUser(user) });
+});
+
+module.exports = router;

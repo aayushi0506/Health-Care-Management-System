@@ -1,179 +1,123 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import api, { errorMessage } from "../api";
 
-export default function DoctorPrescription() {
-  const navigate = useNavigate();
+const empty = { patientEmail: "", medicines: "", notes: "" };
 
-  const doctorName = localStorage.getItem("name");
-  const role = localStorage.getItem("role");
-
-  const [patientEmail, setPatientEmail] = useState("");
-  const [medicines, setMedicines] = useState("");
-  const [notes, setNotes] = useState("");
+export default function DoctorPrescriptions() {
+  const [form, setForm] = useState(empty);
   const [prescriptions, setPrescriptions] = useState([]);
   const [editingId, setEditingId] = useState(null);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // =============================
-  // Redirect if not doctor
-  // =============================
-  useEffect(() => {
-    if (!doctorName || role !== "doctor") {
-      navigate("/login");
-    }
-  }, [doctorName, role, navigate]);
-
-  // =============================
-  // Fetch Prescriptions (Doctor Only)
-  // =============================
-  const fetchPrescriptions = async () => {
+  const load = useCallback(async () => {
     try {
-      const res = await axios.get(
-        `http://localhost:5000/api/prescriptions/${doctorName}`
-      );
-
-      // filter prescriptions created by this doctor
-      const filtered = res.data.filter(
-        (p) => p.doctorName === doctorName
-      );
-
-      setPrescriptions(filtered);
-    } catch (error) {
-      console.log("Error fetching prescriptions");
+      const res = await api.get("/prescriptions");
+      setPrescriptions(res.data);
+    } catch (err) {
+      setError(errorMessage(err, "Error fetching prescriptions"));
     }
-  };
-
-  useEffect(() => {
-    fetchPrescriptions();
   }, []);
 
-  // =============================
-  // Add / Update
-  // =============================
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    setError("");
+    setSaving(true);
     try {
       if (editingId) {
-        await axios.put(
-          `http://localhost:5000/api/prescriptions/${editingId}`,
-          { medicines, notes }
-        );
+        await api.put(`/prescriptions/${editingId}`, { medicines: form.medicines, notes: form.notes });
       } else {
-        await axios.post("http://localhost:5000/api/prescriptions", {
-          patientEmail,
-          doctorName,
-          medicines,
-          notes,
-        });
+        await api.post("/prescriptions", form);
       }
-
-      setPatientEmail("");
-      setMedicines("");
-      setNotes("");
+      setForm(empty);
       setEditingId(null);
-
-      fetchPrescriptions();
-    } catch (error) {
-      alert("Error saving prescription");
+      load();
+    } catch (err) {
+      setError(errorMessage(err, "Error saving prescription"));
+    } finally {
+      setSaving(false);
     }
   };
 
-  // =============================
-  // Edit
-  // =============================
-  const handleEdit = (pres) => {
-    setEditingId(pres._id);
-    setPatientEmail(pres.patientEmail);
-    setMedicines(pres.medicines);
-    setNotes(pres.notes);
+  const handleEdit = (p) => {
+    setEditingId(p._id);
+    setForm({ patientEmail: p.patientEmail, medicines: p.medicines, notes: p.notes || "" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // =============================
-  // Delete
-  // =============================
+  const handleCancel = () => {
+    setEditingId(null);
+    setForm(empty);
+  };
+
   const handleDelete = async (id) => {
-    await axios.delete(`http://localhost:5000/api/prescriptions/${id}`);
-    fetchPrescriptions();
+    if (!window.confirm("Delete this prescription?")) return;
+    try {
+      await api.delete(`/prescriptions/${id}`);
+      load();
+    } catch (err) {
+      setError(errorMessage(err, "Error deleting prescription"));
+    }
   };
 
   return (
-    <div className="p-10 space-y-10">
-
+    <div className="space-y-10">
       <div className="bg-white p-8 rounded-xl shadow">
-        <h2 className="text-2xl font-bold mb-6">
-          {editingId ? "Edit Prescription" : "Add Prescription"}
-        </h2>
+        <h2 className="text-2xl font-bold mb-6">{editingId ? "Edit Prescription" : "Add Prescription"}</h2>
+
+        {error && <div className="bg-red-100 text-red-600 p-3 rounded mb-4">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-
           <input
             type="email"
             placeholder="Patient Email"
-            value={patientEmail}
-            onChange={(e) => setPatientEmail(e.target.value)}
-            className="w-full border p-3 rounded"
+            value={form.patientEmail}
+            onChange={update("patientEmail")}
+            className="w-full border p-3 rounded disabled:bg-gray-100"
             required
-            disabled={editingId}
+            disabled={!!editingId}
           />
+          <textarea placeholder="Medicines" value={form.medicines} onChange={update("medicines")} className="w-full border p-3 rounded" required />
+          <textarea placeholder="Notes" value={form.notes} onChange={update("notes")} className="w-full border p-3 rounded" />
 
-          <textarea
-            placeholder="Medicines"
-            value={medicines}
-            onChange={(e) => setMedicines(e.target.value)}
-            className="w-full border p-3 rounded"
-            required
-          />
-
-          <textarea
-            placeholder="Notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            className="w-full border p-3 rounded"
-          />
-
-          <button className="bg-blue-600 text-white px-6 py-2 rounded">
-            {editingId ? "Update Prescription" : "Add Prescription"}
-          </button>
-
+          <div className="flex gap-3">
+            <button disabled={saving} className="bg-blue-600 text-white px-6 py-2 rounded disabled:bg-gray-400">
+              {editingId ? "Update Prescription" : "Add Prescription"}
+            </button>
+            {editingId && (
+              <button type="button" onClick={handleCancel} className="bg-gray-200 px-6 py-2 rounded">
+                Cancel
+              </button>
+            )}
+          </div>
         </form>
       </div>
 
       <div>
         <h2 className="text-2xl font-bold mb-6">My Prescriptions</h2>
-
         {prescriptions.length === 0 ? (
-          <p>No prescriptions yet.</p>
+          <p className="text-gray-500">No prescriptions yet.</p>
         ) : (
-          prescriptions.map((pres) => (
-            <div
-              key={pres._id}
-              className="border p-6 mb-4 rounded shadow"
-            >
-              <p><strong>Patient:</strong> {pres.patientEmail}</p>
-              <p><strong>Medicines:</strong> {pres.medicines}</p>
-              {pres.notes && <p><strong>Notes:</strong> {pres.notes}</p>}
-
+          prescriptions.map((p) => (
+            <div key={p._id} className="bg-white border p-6 mb-4 rounded shadow">
+              <p><strong>Patient:</strong> {p.patientEmail}</p>
+              <p className="whitespace-pre-line"><strong>Medicines:</strong> {p.medicines}</p>
+              {p.notes && <p className="whitespace-pre-line"><strong>Notes:</strong> {p.notes}</p>}
+              <p className="text-sm text-gray-500 mt-2">{new Date(p.createdAt).toLocaleDateString("en-IN")}</p>
               <div className="mt-3 space-x-3">
-                <button
-                  onClick={() => handleEdit(pres)}
-                  className="bg-yellow-500 text-white px-3 py-1 rounded"
-                >
-                  Edit
-                </button>
-
-                <button
-                  onClick={() => handleDelete(pres._id)}
-                  className="bg-red-600 text-white px-3 py-1 rounded"
-                >
-                  Delete
-                </button>
+                <button onClick={() => handleEdit(p)} className="bg-yellow-500 text-white px-3 py-1 rounded">Edit</button>
+                <button onClick={() => handleDelete(p._id)} className="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
               </div>
             </div>
           ))
         )}
       </div>
-
     </div>
   );
 }
