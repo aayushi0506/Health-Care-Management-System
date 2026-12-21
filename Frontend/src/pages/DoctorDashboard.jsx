@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { CalendarDays, ClipboardList, FileText, Users } from "lucide-react";
 import api from "../api";
 import StatCard from "../components/StatCard";
+import StatusBadge from "../components/StatusBadge";
+import EmptyState from "../components/EmptyState";
 import { fmtDateTime, isSameLocalDay } from "../utils";
 
 const today = () =>
   new Date().toLocaleDateString("en-IN", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+};
+
 export default function DoctorDashboard() {
   const [stats, setStats] = useState({ patients: 0, appointments: 0, records: 0, prescriptions: 0 });
   const [todays, setTodays] = useState([]);
+  const [pending, setPending] = useState(0);
   const navigate = useNavigate();
   const doctorName = sessionStorage.getItem("name");
 
@@ -19,58 +28,77 @@ export default function DoctorDashboard() {
       .get("/appointments")
       .then((res) => {
         const now = new Date();
-        setTodays(res.data.filter((a) => a.status !== "cancelled" && isSameLocalDay(new Date(a.date), now)));
+        setPending(res.data.filter((a) => a.status === "pending").length);
+        setTodays(
+          res.data
+            .filter((a) => a.status !== "cancelled" && isSameLocalDay(new Date(a.date), now))
+            .sort((a, b) => new Date(a.date) - new Date(b.date))
+        );
       })
       .catch(() => {});
   }, []);
 
-  const btn = "px-5 py-3 rounded-xl shadow text-white transition flex-1 sm:flex-none whitespace-nowrap";
-
   return (
-    <div className="space-y-6 md:space-y-10">
-      <div className="bg-gradient-to-r from-[#6EC6D9] to-[#8E8CD8] text-white p-6 md:p-10 rounded-2xl shadow-lg">
-        <h1 className="text-2xl md:text-4xl font-semibold mb-3">Welcome Dr. {doctorName}</h1>
-        <p className="text-white/90">{today()}</p>
+    <div className="space-y-6 md:space-y-8 max-w-5xl">
+      <div>
+        <h1 className="text-3xl md:text-4xl">{greeting()}, Dr. {doctorName}</h1>
+        <p className="text-ink/60 mt-1">{today()}</p>
       </div>
 
-      <div className="flex flex-wrap gap-4">
-        <button onClick={() => navigate("/doctor/patients")} className={`${btn} bg-[#0A0E27] hover:bg-[#1b2045]`}>View Patients</button>
-        <button onClick={() => navigate("/doctor/prescriptions")} className={`${btn} bg-blue-600 hover:bg-blue-700`}>Add Prescription</button>
-        <button onClick={() => navigate("/doctor/appointments")} className={`${btn} bg-green-600 hover:bg-green-700`}>View Appointments</button>
-        <button onClick={() => navigate("/doctor/medicines")} className={`${btn} bg-purple-600 hover:bg-purple-700`}>Manage Medicines</button>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8">
-        <StatCard title="Total Patients" value={stats.patients} />
-        <StatCard title="Upcoming Appointments" value={stats.appointments} />
-        <StatCard title="Medical Records" value={stats.records} />
-        <StatCard title="Prescriptions Written" value={stats.prescriptions} />
-      </div>
-
-      <div className="bg-white rounded-2xl shadow-lg overflow-hidden">
-        <div className="bg-[#0A0E27] text-white px-6 py-4 flex justify-between items-center">
-          <h2 className="font-semibold text-lg">Today's Appointments</h2>
-          <span className="bg-gray-700 px-4 py-1 rounded-full text-sm">{todays.length} appointments</span>
+      {pending > 0 && (
+        <div className="rounded-xl bg-ink text-white p-5 md:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-2xl font-display">
+              {pending} appointment {pending === 1 ? "request needs" : "requests need"} your answer
+            </p>
+            <p className="text-white/70 mt-1">Patients are waiting for you to confirm a time.</p>
+          </div>
+          <button onClick={() => navigate("/doctor/appointments")} className="btn bg-white text-ink hover:bg-brand-soft">
+            Review requests
+          </button>
         </div>
+      )}
+
+      <div className="flex flex-wrap gap-3">
+        <button onClick={() => navigate("/doctor/prescriptions")} className="btn-primary flex-1 sm:flex-none">
+          <FileText size={18} /> Add prescription
+        </button>
+        <button onClick={() => navigate("/doctor/appointments")} className="btn-quiet flex-1 sm:flex-none">
+          <CalendarDays size={18} /> Appointments
+        </button>
+        <button onClick={() => navigate("/doctor/patients")} className="btn-quiet flex-1 sm:flex-none">
+          <Users size={18} /> Patients
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+        <StatCard title="Total patients" value={stats.patients} icon={Users} />
+        <StatCard title="Upcoming appointments" value={stats.appointments} icon={CalendarDays} />
+        <StatCard title="Medical records" value={stats.records} icon={ClipboardList} />
+        <StatCard title="Prescriptions written" value={stats.prescriptions} icon={FileText} />
+      </div>
+
+      <section>
+        <h2 className="text-2xl mb-3">Today’s appointments</h2>
         {todays.length === 0 ? (
-          <div className="p-8 text-gray-500 text-center">No appointments today.</div>
+          <EmptyState icon={CalendarDays} title="No appointments today" hint="Confirmed and pending visits for today will appear here." />
         ) : (
-          <div className="divide-y">
+          <div className="card divide-y divide-ink/10 !p-0">
             {todays.map((a) => (
-              <div key={a._id} className="p-5 flex flex-wrap justify-between gap-2">
+              <div key={a._id} className="p-4 flex flex-wrap justify-between items-center gap-2">
                 <div>
                   <p className="font-medium">{a.patientName}</p>
-                  <p className="text-sm text-gray-500">{a.reason}</p>
+                  <p className="text-sm text-ink/60">{a.reason}</p>
                 </div>
                 <div className="text-right">
-                  <p>{fmtDateTime(a.date)}</p>
-                  <p className="text-sm capitalize text-gray-500">{a.status}</p>
+                  <p className="text-sm">{fmtDateTime(a.date)}</p>
+                  <StatusBadge status={a.status} />
                 </div>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

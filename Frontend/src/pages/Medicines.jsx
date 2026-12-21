@@ -1,10 +1,14 @@
 import { useEffect, useState } from "react";
+import { Pill } from "lucide-react";
 import api, { errorMessage } from "../api";
+import Alert from "../components/Alert";
+import EmptyState from "../components/EmptyState";
+import Skeleton from "../components/Skeleton";
 
 const STATUS = {
-  in_stock: { label: "In stock", cls: "bg-green-100 text-green-800" },
-  low_stock: { label: "Low stock", cls: "bg-yellow-100 text-yellow-800" },
-  out_of_stock: { label: "Out of stock", cls: "bg-red-100 text-red-700" },
+  in_stock: { label: "In stock", cls: "bg-emerald-100 text-emerald-900" },
+  low_stock: { label: "Low stock", cls: "bg-amber-100 text-amber-900" },
+  out_of_stock: { label: "Out of stock", cls: "bg-alert/10 text-alert" },
 };
 
 const empty = { name: "", genericName: "", category: "", stock: "", requiresPrescription: false };
@@ -92,87 +96,89 @@ export default function Medicines({ role }) {
     }
   };
 
-  const input = "w-full border p-3 rounded focus:ring-2 focus:ring-blue-400 outline-none";
-
   return (
-    <div className="space-y-8">
-      <h2 className="text-2xl md:text-3xl font-bold">{isDoctor ? "Medicine Inventory" : "Find Medicines"}</h2>
+    <div className="space-y-8 max-w-5xl">
+      <h1 className="text-3xl">{isDoctor ? "Medicine inventory" : "Find medicines"}</h1>
 
       {isDoctor && (
-        <div className="bg-white p-5 sm:p-8 rounded-xl shadow">
-          <h3 className="text-xl font-bold mb-4">{editingId ? "Edit Medicine" : "Add Medicine"}</h3>
+        <section className="card !p-5 sm:!p-6">
+          <h2 className="text-2xl mb-4">{editingId ? "Edit medicine" : "Add medicine"}</h2>
           <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input placeholder="Name (e.g. Paracetamol 500mg)" className={input} value={form.name} onChange={update("name")} required />
-            <input placeholder="Generic name" className={input} value={form.genericName} onChange={update("genericName")} />
-            <input placeholder="Category (e.g. Antibiotic)" className={input} value={form.category} onChange={update("category")} />
-            <input type="number" min="0" step="1" placeholder="Stock quantity" className={input} value={form.stock} onChange={update("stock")} required />
-            <label className="flex items-center gap-2">
+            <input placeholder="Name (e.g. Paracetamol 500mg)" className="input" value={form.name} onChange={update("name")} required />
+            <input placeholder="Generic name" className="input" value={form.genericName} onChange={update("genericName")} />
+            <input placeholder="Category (e.g. Antibiotic)" className="input" value={form.category} onChange={update("category")} />
+            <input type="number" min="0" step="1" placeholder="Stock quantity" className="input" value={form.stock} onChange={update("stock")} required />
+            <label className="flex items-center gap-2 min-h-[44px]">
               <input
                 type="checkbox"
+                className="w-5 h-5 accent-[#0E7C7B]"
                 checked={form.requiresPrescription}
                 onChange={(e) => setForm({ ...form, requiresPrescription: e.target.checked })}
               />
               Requires prescription
             </label>
-            <div className="flex gap-3 md:col-span-2">
-              <button disabled={saving} className="bg-blue-600 text-white px-6 py-2 rounded disabled:bg-gray-400">
-                {editingId ? "Update Medicine" : "Add Medicine"}
+            <div className="flex flex-wrap gap-3 md:col-span-2">
+              <button disabled={saving} className="btn-primary">
+                {saving ? "Saving..." : editingId ? "Update medicine" : "Add medicine"}
               </button>
               {editingId && (
-                <button type="button" className="bg-gray-200 px-6 py-2 rounded" onClick={() => { setEditingId(null); setForm(empty); }}>
+                <button type="button" className="btn-quiet" onClick={() => { setEditingId(null); setForm(empty); }}>
                   Cancel
                 </button>
               )}
             </div>
           </form>
-        </div>
+        </section>
       )}
 
       <input
         type="search"
-        placeholder="Search by medicine name, generic name or category..."
-        className="w-full border p-4 rounded-xl shadow focus:ring-2 focus:ring-blue-400 outline-none"
+        placeholder="Search by medicine name, generic name or category"
+        className="input !py-3"
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
 
-      {error && <div className="bg-red-100 text-red-600 p-3 rounded">{error}</div>}
-      {info && <div className="bg-green-100 text-green-700 p-3 rounded">{info}</div>}
+      <div className="space-y-3">
+        <Alert>{error}</Alert>
+        <Alert kind="success">{info}</Alert>
+      </div>
 
       {loading ? (
-        <p>Loading medicines...</p>
+        <Skeleton />
       ) : items.length === 0 ? (
-        <div className="bg-white p-6 rounded shadow text-gray-500 space-y-3">
-          <p>{q ? `No medicine found for “${q}”.` : "No medicines in the inventory yet."}</p>
+        <EmptyState
+          icon={Pill}
+          title={q ? `No medicine found for “${q}”` : "No medicines in the inventory yet"}
+          hint={q ? "Check the spelling or try the generic name." : undefined}
+        >
           {isDoctor && !q && (
-            <button onClick={loadSamples} className="bg-[#0A0E27] text-white px-4 py-2 rounded">
-              Load sample medicines
-            </button>
+            <button onClick={loadSamples} className="btn-primary">Load sample medicines</button>
           )}
-        </div>
+        </EmptyState>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {items.map((m) => (
-            <div key={m._id} className="bg-white border rounded-xl shadow p-5">
+            <div key={m._id} className="card">
               <div className="flex justify-between items-start gap-2">
-                <h4 className="font-semibold text-lg">{m.name}</h4>
-                <span className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${STATUS[m.status].cls}`}>
+                <h3 className="font-medium text-lg leading-snug">{m.name}</h3>
+                <span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${STATUS[m.status].cls}`}>
                   {STATUS[m.status].label}
                 </span>
               </div>
-              {m.genericName && <p className="text-gray-600 text-sm">{m.genericName}</p>}
+              {m.genericName && <p className="text-ink/60 text-sm">{m.genericName}</p>}
               <div className="flex flex-wrap gap-2 mt-3 text-xs">
-                {m.category && <span className="bg-gray-100 px-2 py-1 rounded">{m.category}</span>}
-                <span className={`px-2 py-1 rounded ${m.requiresPrescription ? "bg-purple-100 text-purple-800" : "bg-gray-100"}`}>
+                {m.category && <span className="bg-ink/5 px-2 py-1 rounded">{m.category}</span>}
+                <span className={`px-2 py-1 rounded ${m.requiresPrescription ? "bg-brand-soft text-brand-dark" : "bg-ink/5"}`}>
                   {m.requiresPrescription ? "Prescription required" : "Over the counter"}
                 </span>
               </div>
               {isDoctor && (
                 <>
-                  <p className="mt-3 text-sm"><strong>Stock:</strong> {m.stock}</p>
-                  <div className="mt-3 space-x-3">
-                    <button onClick={() => edit(m)} className="bg-yellow-500 text-white px-3 py-1 rounded">Edit</button>
-                    <button onClick={() => remove(m._id)} className="bg-red-600 text-white px-3 py-1 rounded">Delete</button>
+                  <p className="mt-3 text-sm"><span className="text-ink/60">Stock:</span> {m.stock}</p>
+                  <div className="mt-3 flex gap-2">
+                    <button onClick={() => edit(m)} className="btn-quiet btn-sm">Edit</button>
+                    <button onClick={() => remove(m._id)} className="btn-danger btn-sm">Delete</button>
                   </div>
                 </>
               )}
@@ -182,7 +188,7 @@ export default function Medicines({ role }) {
       )}
 
       {!isDoctor && (
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-ink/60">
           Availability is updated by the hospital pharmacy team. Please confirm at the counter before visiting.
         </p>
       )}

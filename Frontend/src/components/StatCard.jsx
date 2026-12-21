@@ -1,8 +1,15 @@
-export default function StatCard({ title, value }) {
+export default function StatCard({ title, value, icon: Icon }) {
   return (
-    <div className="bg-white p-5 md:p-8 rounded-2xl shadow-md hover:shadow-xl transition duration-300">
-      <p className="text-gray-500 text-sm mb-2">{title}</p>
-      <h3 className="text-3xl font-bold text-gray-800">{value}</h3>
+    <div className="card flex items-center gap-4">
+      {Icon && (
+        <div className="shrink-0 w-11 h-11 rounded-lg bg-brand-soft text-brand flex items-center justify-center">
+          <Icon size={22} />
+        </div>
+      )}
+      <div>
+        <p className="text-sm text-ink/60">{title}</p>
+        <p className="text-2xl font-bold">{value}</p>
+      </div>
     </div>
   );
 }

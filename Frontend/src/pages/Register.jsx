@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { errorMessage } from "../api";
-import logo from "../assets/logo.png";
 import PasswordInput from "../components/PasswordInput";
+import AuthShell from "../components/AuthShell";
+import Alert from "../components/Alert";
 import { SPECIALIZATIONS } from "../specializations";
 
 function Register() {
@@ -31,7 +32,7 @@ function Register() {
         role,
         ...(role === "doctor" ? { specialization } : {}),
       });
-      setSuccess("Registration successful! Redirecting to login...");
+      setSuccess("Account created. Taking you to login...");
       setTimeout(() => navigate("/"), 1200);
     } catch (err) {
       setError(errorMessage(err, "Error registering user"));
@@ -40,49 +41,41 @@ function Register() {
     }
   };
 
-  const input = "w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none";
-
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-8">
-      <form onSubmit={handleRegister} className="bg-white p-6 sm:p-10 rounded-2xl shadow-xl w-full max-w-sm text-center">
-        <img src={logo} alt="Logo" className="w-20 mx-auto mb-4" />
-        <h2 className="text-3xl font-bold mb-6">Register Account</h2>
-
-        {error && <div className="bg-red-100 text-red-600 p-2 rounded-lg mb-4 text-sm">{error}</div>}
-        {success && <div className="bg-green-100 text-green-700 p-2 rounded-lg mb-4 text-sm">{success}</div>}
-
-        <div className="space-y-4">
-          <input type="text" placeholder="Full Name" value={form.name} className={input} onChange={update("name")} />
-          <input type="email" placeholder="Email" autoComplete="email" value={form.email} className={input} onChange={update("email")} />
-          <PasswordInput placeholder="Password (min 8 characters)" autoComplete="new-password" value={form.password} className={input} onChange={update("password")} />
-          <select className={input} value={form.role} onChange={update("role")}>
-            <option value="">Select Role</option>
-            <option value="doctor">Doctor</option>
-            <option value="patient">Patient</option>
+    <AuthShell title="Create your account" subtitle="It takes less than a minute.">
+      <form onSubmit={handleRegister} className="space-y-4">
+        <Alert>{error}</Alert>
+        <Alert kind="success">{success}</Alert>
+        <input type="text" placeholder="Full name" value={form.name} className="input" onChange={update("name")} />
+        <input type="email" placeholder="Email" autoComplete="email" value={form.email} className="input" onChange={update("email")} />
+        <PasswordInput
+          placeholder="Password (min 8 characters)"
+          autoComplete="new-password"
+          value={form.password}
+          onChange={update("password")}
+        />
+        <select className="input" value={form.role} onChange={update("role")}>
+          <option value="">I am a...</option>
+          <option value="patient">Patient</option>
+          <option value="doctor">Doctor</option>
+        </select>
+        {form.role === "doctor" && (
+          <select className="input" value={form.specialization} onChange={update("specialization")}>
+            <option value="">What kind of doctor are you?</option>
+            {SPECIALIZATIONS.map((sp) => (
+              <option key={sp} value={sp}>{sp}</option>
+            ))}
           </select>
-          {form.role === "doctor" && (
-            <select className={input} value={form.specialization} onChange={update("specialization")}>
-              <option value="">What kind of doctor are you?</option>
-              {SPECIALIZATIONS.map((sp) => (
-                <option key={sp} value={sp}>{sp}</option>
-              ))}
-            </select>
-          )}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-[#0A0E27] text-white py-3 rounded-lg font-bold hover:bg-slate-800 transition-colors shadow-lg disabled:bg-gray-400"
-          >
-            {loading ? "Creating account..." : "Register"}
-          </button>
-        </div>
-
-        <p className="mt-6 text-sm text-gray-600">
-          Already have an account?{" "}
-          <Link to="/" className="text-blue-600 font-medium hover:underline">Login</Link>
-        </p>
+        )}
+        <button type="submit" disabled={loading} className="btn-primary w-full">
+          {loading ? "Creating account..." : "Create account"}
+        </button>
       </form>
-    </div>
+      <p className="mt-6 text-sm text-ink/70">
+        Already have an account?{" "}
+        <Link to="/" className="text-brand font-medium hover:underline">Log in</Link>
+      </p>
+    </AuthShell>
   );
 }
 
