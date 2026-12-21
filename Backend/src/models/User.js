@@ -15,6 +15,12 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["doctor", "patient"], required: true },
     // Only set for doctors
     specialization: { type: String, enum: SPECIALIZATIONS },
+    // Only set for doctors who have chosen their working hours (see utils/slots.js)
+    availability: {
+      workDays: { type: [Number], default: undefined },
+      startTime: { type: String },
+      endTime: { type: String },
+    },
   },
   { timestamps: true }
 );

@@ -14,6 +14,10 @@ const appointmentSchema = new mongoose.Schema(
       enum: ["pending", "confirmed", "completed", "cancelled"],
       default: "pending",
     },
+    // "<doctorId>:<time>" while the appointment is pending or confirmed, removed when it is
+    // completed or cancelled. The unique index makes double booking impossible even when
+    // two patients press the button at the same moment.
+    activeSlot: { type: String, unique: true, sparse: true },
   },
   { timestamps: true }
 );

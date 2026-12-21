@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
+import { downloadPrescriptionPdf } from "../prescriptionPdf";
 import api, { errorMessage } from "../api";
 import Alert from "../components/Alert";
 import EmptyState from "../components/EmptyState";
@@ -69,6 +70,21 @@ export default function DoctorPrescriptions() {
     }
   };
 
+  const downloadPdf = async (p) => {
+    try {
+      await downloadPrescriptionPdf({
+        doctorName: sessionStorage.getItem("name") || "",
+        patientName: p.patientEmail,
+        dateText: new Date(p.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }),
+        medicines: p.medicines,
+        notes: p.notes,
+        byPatient: false,
+      });
+    } catch {
+      setError("Could not create the PDF. Please try again.");
+    }
+  };
+
   return (
     <div className="space-y-10 max-w-4xl">
       <section className="card !p-5 sm:!p-6">
@@ -111,7 +127,8 @@ export default function DoctorPrescriptions() {
                 </div>
                 <p className="mt-2 whitespace-pre-line break-words">{p.medicines}</p>
                 {p.notes && <p className="mt-1 text-sm text-ink/60 whitespace-pre-line break-words">{p.notes}</p>}
-                <div className="mt-3 flex gap-2">
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button onClick={() => downloadPdf(p)} className="btn-quiet btn-sm"><Download size={16} /> PDF</button>
                   <button onClick={() => handleEdit(p)} className="btn-quiet btn-sm">Edit</button>
                   <button onClick={() => handleDelete(p._id)} className="btn-danger btn-sm">Delete</button>
                 </div>

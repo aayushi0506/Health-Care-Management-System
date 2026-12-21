@@ -8,6 +8,8 @@ import {
   Pill,
   FileText,
   ClipboardList,
+  Clock,
+  UserRound,
   LogOut,
 } from "lucide-react";
 import {
@@ -30,6 +32,8 @@ import Appointments from "./pages/Appointments";
 import Records from "./pages/Records";
 import Medicines from "./pages/Medicines";
 import DoctorPatients from "./pages/DoctorPatients";
+import Profile from "./pages/Profile";
+import Schedule from "./pages/Schedule";
 import logo from "./assets/logo.png";
 
 const MENUS = {
@@ -40,6 +44,8 @@ const MENUS = {
     ["/doctor/prescriptions", "Prescriptions", FileText],
     ["/doctor/records", "Medical Records", ClipboardList],
     ["/doctor/medicines", "Medicines", Pill],
+    ["/doctor/schedule", "My Schedule", Clock],
+    ["/doctor/profile", "Profile", UserRound],
   ],
   patient: [
     ["/patient", "Dashboard", LayoutDashboard, true],
@@ -47,6 +53,7 @@ const MENUS = {
     ["/patient/prescriptions", "My Prescriptions", FileText],
     ["/patient/records", "My Medical Records", ClipboardList],
     ["/patient/medicines", "Find Medicines", Pill],
+    ["/patient/profile", "Profile", UserRound],
   ],
 };
 
@@ -122,7 +129,7 @@ function Layout({ role, setUser }) {
       </aside>
 
       <main className="flex-1 min-h-0 p-4 sm:p-6 md:p-10 bg-canvas overflow-auto">
-        <Outlet />
+        <Outlet context={{ setUser }} />
       </main>
     </div>
   );
@@ -154,6 +161,8 @@ function AppRoutes() {
         <Route path="prescriptions" element={<DoctorPrescriptions />} />
         <Route path="records" element={<Records role="doctor" />} />
         <Route path="medicines" element={<Medicines role="doctor" />} />
+        <Route path="schedule" element={<Schedule />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       <Route path="/patient" element={guard("patient", <Layout role="patient" setUser={setUser} />)}>
@@ -162,6 +171,7 @@ function AppRoutes() {
         <Route path="prescriptions" element={<PatientPrescriptions />} />
         <Route path="records" element={<Records role="patient" />} />
         <Route path="medicines" element={<Medicines role="patient" />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

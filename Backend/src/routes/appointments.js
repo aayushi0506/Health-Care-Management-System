@@ -3,10 +3,10 @@ const Appointment = require("../models/Appointment");
 const User = require("../models/User");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { isId } = require("../utils/ids");
+const { SLOT_MS, getAvailability, slotStarts, clinicDateOf } = require("../utils/slots");
 
 router.use(requireAuth);
 
-const SLOT_MS = 30 * 60 * 1000; // an appointment blocks 30 minutes
 const MAX_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
 
 // Doctors: appointments with them. Patients: their own appointments.
@@ -37,6 +37,12 @@ router.post("/", requireRole("patient"), async (req, res) => {
   const doctor = await User.findOne({ _id: doctorId, role: "doctor" });
   if (!doctor) return res.status(404).json({ message: "Doctor not found" });
 
+  // The time must be one of the doctor's real slots (their working days and hours)
+  const daySlots = slotStarts(clinicDateOf(when), getAvailability(doctor)) || [];
+  if (!daySlots.some((s) => s.getTime() === when.getTime())) {
+    return res.status(400).json({ message: "Please choose one of the doctor's available time slots" });
+  }
+
   // Reject if the doctor already has an active appointment within the same 30-minute window
   const clash = await Appointment.findOne({
     doctor: doctor._id,
@@ -47,16 +53,25 @@ router.post("/", requireRole("patient"), async (req, res) => {
     return res.status(409).json({ message: "That time is not available. Please pick another slot." });
   }
 
-  const created = await Appointment.create({
-    patient: req.user.id,
-    patientName: req.user.name,
-    patientEmail: req.user.email,
-    doctor: doctor._id,
-    doctorName: doctor.name,
-    date: when,
-    reason: reason.trim(),
-  });
-  res.status(201).json(created);
+  try {
+    const created = await Appointment.create({
+      patient: req.user.id,
+      patientName: req.user.name,
+      patientEmail: req.user.email,
+      doctor: doctor._id,
+      doctorName: doctor.name,
+      date: when,
+      reason: reason.trim(),
+      activeSlot: `${doctor._id}:${when.getTime()}`,
+    });
+    res.status(201).json(created);
+  } catch (err) {
+    // Someone else booked this exact slot a moment ago
+    if (err.code === 11000) {
+      return res.status(409).json({ message: "That time is not available. Please pick another slot." });
+    }
+    throw err;
+  }
 });
 
 const NEXT = { pending: ["confirmed", "cancelled"], confirmed: ["completed", "cancelled"] };
@@ -83,6 +98,7 @@ router.patch("/:id/status", async (req, res) => {
   }
 
   appt.status = status;
+  if (status === "completed" || status === "cancelled") appt.activeSlot = undefined; // frees the slot
   await appt.save();
   res.json(appt);
 });

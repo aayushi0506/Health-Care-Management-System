@@ -2,6 +2,9 @@ const router = require("express").Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Appointment = require("../models/Appointment");
+const MedicalRecord = require("../models/MedicalRecord");
+const Prescription = require("../models/Prescription");
 const { jwtSecret } = require("../config/env");
 const { requireAuth } = require("../middleware/auth");
 const { SPECIALIZATIONS } = require("../data/specializations");
@@ -75,6 +78,77 @@ router.get("/me", requireAuth, async (req, res) => {
   const user = await User.findById(req.user.id);
   if (!user) return res.status(401).json({ message: "User no longer exists" });
   res.json({ user: publicUser(user) });
+});
+
+// Update own profile: name (everyone) and specialization (doctors).
+// Returns a fresh token because the name is stored inside it.
+router.patch("/me", requireAuth, async (req, res) => {
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ message: "User no longer exists" });
+
+  const { name, specialization } = req.body || {};
+  let nameChanged = false;
+
+  if (name !== undefined) {
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+      return res.status(400).json({ message: "Please enter a name (up to 100 characters)" });
+    }
+    nameChanged = name.trim() !== user.name;
+    user.name = name.trim();
+  }
+  if (specialization !== undefined) {
+    if (user.role !== "doctor") {
+      return res.status(400).json({ message: "Only doctors have a specialization" });
+    }
+    if (!SPECIALIZATIONS.includes(specialization)) {
+      return res.status(400).json({ message: "Please select a valid specialization" });
+    }
+    user.specialization = specialization;
+  }
+  await user.save();
+
+  // Names are copied onto appointments, records and prescriptions, so keep them in step
+  if (nameChanged) {
+    const id = user._id;
+    if (user.role === "doctor") {
+      await Promise.all([
+        Appointment.updateMany({ doctor: id }, { doctorName: user.name }),
+        MedicalRecord.updateMany({ doctor: id }, { doctorName: user.name }),
+        Prescription.updateMany({ doctor: id, source: "doctor" }, { doctorName: user.name }),
+      ]);
+    } else {
+      await Promise.all([
+        Appointment.updateMany({ patient: id }, { patientName: user.name }),
+        MedicalRecord.updateMany({ patient: id }, { patientName: user.name }),
+      ]);
+    }
+  }
+
+  res.json({ token: signToken(user), user: publicUser(user) });
+});
+
+// Change own password. A wrong current password is a 400 (not 401) so the app does not log the person out.
+router.put("/password", requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body || {};
+  if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+    return res.status(400).json({ message: "Current and new password are required" });
+  }
+  if (newPassword.length < 8) {
+    return res.status(400).json({ message: "New password must be at least 8 characters" });
+  }
+  if (newPassword === currentPassword) {
+    return res.status(400).json({ message: "New password must be different from the current one" });
+  }
+
+  const user = await User.findById(req.user.id);
+  if (!user) return res.status(401).json({ message: "User no longer exists" });
+  if (!(await bcrypt.compare(currentPassword, user.password))) {
+    return res.status(400).json({ message: "Current password is incorrect" });
+  }
+
+  user.password = await bcrypt.hash(newPassword, 12);
+  await user.save();
+  res.json({ message: "Password updated" });
 });
 
 module.exports = router;

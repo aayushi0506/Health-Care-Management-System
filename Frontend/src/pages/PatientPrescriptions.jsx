@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import api, { errorMessage } from "../api";
-import { FileText, Plus, RefreshCw } from "lucide-react";
+import { Download, FileText, Plus, RefreshCw } from "lucide-react";
+import { downloadPrescriptionPdf } from "../prescriptionPdf";
 import { fmtDate, fmtDateOnly, todayInputValue } from "../utils";
 import Alert from "../components/Alert";
 import EmptyState from "../components/EmptyState";
@@ -110,6 +111,23 @@ export default function PatientPrescriptions() {
       load();
     } catch (err) {
       setError(errorMessage(err, "Could not delete the prescription"));
+    }
+  };
+
+  const downloadPdf = async (p) => {
+    setError("");
+    try {
+      await downloadPrescriptionPdf({
+        doctorName: p.doctorName,
+        patientName: sessionStorage.getItem("name") || "",
+        patientEmail: sessionStorage.getItem("email") || "",
+        dateText: p.prescribedOn ? fmtDateOnly(p.prescribedOn) : fmtDate(p.createdAt),
+        medicines: p.medicines,
+        notes: p.notes,
+        byPatient: p.source === "patient",
+      });
+    } catch {
+      setError("Could not create the PDF. Please try again.");
     }
   };
 
@@ -236,12 +254,17 @@ export default function PatientPrescriptions() {
                     <p className="whitespace-pre-line break-words">{p.notes}</p>
                   </div>
                 )}
-                {mine && (
-                  <div className="mt-4 flex gap-2">
-                    <button onClick={() => edit(p)} className="btn-quiet btn-sm">Edit</button>
-                    <button onClick={() => remove(p._id)} className="btn-danger btn-sm">Delete</button>
-                  </div>
-                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button onClick={() => downloadPdf(p)} className="btn-quiet btn-sm">
+                    <Download size={16} /> Download PDF
+                  </button>
+                  {mine && (
+                    <>
+                      <button onClick={() => edit(p)} className="btn-quiet btn-sm">Edit</button>
+                      <button onClick={() => remove(p._id)} className="btn-danger btn-sm">Delete</button>
+                    </>
+                  )}
+                </div>
               </div>
             );
           })}
