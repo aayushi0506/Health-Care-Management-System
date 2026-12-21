@@ -68,21 +68,21 @@ function Layout({ role, setUser }) {
           <Menu size={26} />
         </button>
         <img src={logo} alt="" className="w-11 h-11 rounded-full bg-white p-0.5" />
-        <span className="font-semibold text-lg truncate">Harmony Medical Centre</span>
+        <span className="font-semibold text-xl truncate">Harmony Medical Centre</span>
       </header>
 
       {open && <div className="fixed inset-0 bg-black/50 z-30 md:hidden" onClick={() => setOpen(false)} />}
 
       <aside
-        className={`fixed md:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-ink text-white p-6 flex flex-col justify-between overflow-y-auto transition-transform duration-200 ${
+        className={`fixed md:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-ink text-white p-6 flex flex-col justify-between overflow-y-auto transition-transform duration-200 ${
           open ? "translate-x-0" : "-translate-x-full"
         } md:translate-x-0`}
       >
         <div>
-          <div className="flex items-center justify-between mb-8 md:mb-10">
-            <div className="flex items-center gap-3">
+          <div className="flex items-start justify-between mb-8 md:mb-10">
+            <div className="flex flex-col gap-3">
               <img src={logo} alt="Harmony Logo" className="w-16 h-16 p-1 rounded-full bg-white shrink-0" />
-              <h2 className="text-xl font-semibold leading-tight">Harmony Medical Centre</h2>
+              <h2 className="text-2xl font-semibold leading-tight">Harmony Medical Centre</h2>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Close menu" className="md:hidden p-1">
               <X size={24} />
