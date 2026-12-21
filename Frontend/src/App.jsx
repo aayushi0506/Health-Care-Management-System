@@ -43,7 +43,7 @@ function Layout({ role, setUser }) {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    localStorage.clear();
+    sessionStorage.clear();
     setUser(null);
     navigate("/");
   };
@@ -84,10 +84,10 @@ function Layout({ role, setUser }) {
 }
 
 function readSession() {
-  const token = localStorage.getItem("token");
-  const role = localStorage.getItem("role");
+  const token = sessionStorage.getItem("token");
+  const role = sessionStorage.getItem("role");
   return token && (role === "doctor" || role === "patient")
-    ? { role, name: localStorage.getItem("name"), email: localStorage.getItem("email") }
+    ? { role, name: sessionStorage.getItem("name"), email: sessionStorage.getItem("email") }
     : null;
 }
 

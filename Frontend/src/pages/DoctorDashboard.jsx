@@ -11,7 +11,7 @@ export default function DoctorDashboard() {
   const [stats, setStats] = useState({ patients: 0, appointments: 0, records: 0, prescriptions: 0 });
   const [todays, setTodays] = useState([]);
   const navigate = useNavigate();
-  const doctorName = localStorage.getItem("name");
+  const doctorName = sessionStorage.getItem("name");
 
   useEffect(() => {
     api.get("/dashboard").then((res) => setStats(res.data)).catch(() => {});

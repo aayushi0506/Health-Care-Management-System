@@ -21,10 +21,10 @@ function Login({ setUser }) {
       const { data } = await api.post("/auth/login", { email, password });
       const { token, user } = data;
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("role", user.role);
-      localStorage.setItem("email", user.email);
-      localStorage.setItem("name", user.name);
+      sessionStorage.setItem("token", token);
+      sessionStorage.setItem("role", user.role);
+      sessionStorage.setItem("email", user.email);
+      sessionStorage.setItem("name", user.name);
 
       setUser({ role: user.role, email: user.email, name: user.name });
       navigate(`/${user.role}`);

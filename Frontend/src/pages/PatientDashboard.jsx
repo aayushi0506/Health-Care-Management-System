@@ -12,7 +12,7 @@ export default function PatientDashboard() {
   const [prescriptions, setPrescriptions] = useState([]);
   const [upcoming, setUpcoming] = useState([]);
   const navigate = useNavigate();
-  const name = localStorage.getItem("name");
+  const name = sessionStorage.getItem("name");
 
   useEffect(() => {
     api.get("/dashboard").then((res) => setStats(res.data)).catch(() => {});

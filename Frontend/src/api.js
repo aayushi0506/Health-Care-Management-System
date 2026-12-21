@@ -5,7 +5,7 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -16,7 +16,7 @@ api.interceptors.response.use(
   (err) => {
     const isAuthCall = err.config?.url?.startsWith("/auth/login");
     if (err.response?.status === 401 && !isAuthCall) {
-      localStorage.clear();
+      sessionStorage.clear();
       window.location.href = "/";
     }
     return Promise.reject(err);
