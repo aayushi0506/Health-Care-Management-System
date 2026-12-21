@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { errorMessage } from "../api";
 import logo from "../assets/logo.png";
+import PasswordInput from "../components/PasswordInput";
 
 function Register() {
   const [form, setForm] = useState({ name: "", email: "", password: "", role: "" });
@@ -44,7 +45,7 @@ function Register() {
         <div className="space-y-4">
           <input type="text" placeholder="Full Name" value={form.name} className={input} onChange={update("name")} />
           <input type="email" placeholder="Email" autoComplete="email" value={form.email} className={input} onChange={update("email")} />
-          <input type="password" placeholder="Password (min 8 characters)" autoComplete="new-password" value={form.password} className={input} onChange={update("password")} />
+          <PasswordInput placeholder="Password (min 8 characters)" autoComplete="new-password" value={form.password} className={input} onChange={update("password")} />
           <select className={input} value={form.role} onChange={update("role")}>
             <option value="">Select Role</option>
             <option value="doctor">Doctor</option>

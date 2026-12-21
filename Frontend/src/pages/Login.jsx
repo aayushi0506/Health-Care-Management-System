@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api, { errorMessage } from "../api";
 import logo from "../assets/logo.png";
+import PasswordInput from "../components/PasswordInput";
 
 function Login({ setUser }) {
   const [email, setEmail] = useState("");
@@ -55,14 +56,15 @@ function Login({ setUser }) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <input
-          type="password"
-          placeholder="Password"
-          autoComplete="current-password"
-          className="w-full border border-gray-300 p-3 rounded-lg mb-6 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+        <div className="mb-6">
+          <PasswordInput
+            placeholder="Password"
+            autoComplete="current-password"
+            className="w-full border border-gray-300 p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
 
         <button
           type="submit"
