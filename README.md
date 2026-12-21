@@ -1,6 +1,9 @@
 # Harmony Medical Centre – Healthcare Management System
 
-A MERN app where **doctors** write prescriptions and **patients** view them.
+A MERN app for a small medical centre.
+
+**Patients** can book appointments, view prescriptions and medical records, and search whether a medicine is in stock.
+**Doctors** can manage appointments, see their patients, write prescriptions and medical records, and maintain the medicine inventory.
 
 - **Frontend:** React 19, Vite, Tailwind CSS, React Router
 - **Backend:** Node.js, Express 5, MongoDB (Mongoose), JWT auth
@@ -43,15 +46,29 @@ Register one doctor and one patient account, log in as the doctor and write a pr
 
 ## API
 
+All routes except register/login need `Authorization: Bearer <token>`.
+
 | Method | Route | Access | Purpose |
 |---|---|---|---|
 | POST | `/api/auth/register` | public | Create account |
 | POST | `/api/auth/login` | public | Returns JWT + user |
 | GET | `/api/auth/me` | logged in | Current user |
+| GET | `/api/dashboard` | logged in | Role-based stats |
+| GET | `/api/users/doctors` | logged in | List doctors (for booking) |
+| GET | `/api/users/patients` | doctor | Patients connected to this doctor |
+| GET | `/api/appointments` | logged in | Doctor: theirs; Patient: own |
+| POST | `/api/appointments` | patient | Book (no double-booking, 30-min slots) |
+| PATCH | `/api/appointments/:id/status` | doctor / patient | Doctor: confirm, complete, cancel. Patient: cancel |
 | GET | `/api/prescriptions` | logged in | Doctor: ones written; Patient: ones received |
 | POST | `/api/prescriptions` | doctor | Create |
 | PUT/DELETE | `/api/prescriptions/:id` | owning doctor | Update / delete |
-| GET | `/api/dashboard` | logged in | Role-based stats |
+| GET | `/api/records` | logged in | Doctor: ones written; Patient: own |
+| POST | `/api/records` | doctor | Create |
+| PUT/DELETE | `/api/records/:id` | owning doctor | Update / delete |
+| GET | `/api/medicines?q=` | logged in | Search (patients see availability, doctors also see stock) |
+| POST | `/api/medicines` | doctor | Add medicine |
+| PUT/DELETE | `/api/medicines/:id` | doctor | Update stock / delete |
+| POST | `/api/medicines/sample` | doctor | Load ~30 dummy medicines (safe to repeat) |
 | GET | `/health` | public | Health check |
 
 ## Deploy (all free tiers)
@@ -84,5 +101,5 @@ Register one doctor and one patient account, log in as the doctor and write a pr
 
 > Use dummy data only. This is a learning project and is not HIPAA/GDPR compliant.
 
-## Roadmap
-Appointments, patient list, and medical records pages are placeholders ("Coming soon").
+## Ideas for later
+Pharmacist/admin role for inventory, email or SMS reminders, file uploads for reports, pagination, automated tests, password reset.

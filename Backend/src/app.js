@@ -33,6 +33,10 @@ const authLimiter = rateLimit({
 app.use("/api/auth", authLimiter, require("./routes/auth"));
 app.use("/api/prescriptions", require("./routes/prescriptions"));
 app.use("/api/dashboard", require("./routes/dashboard"));
+app.use("/api/users", require("./routes/users"));
+app.use("/api/appointments", require("./routes/appointments"));
+app.use("/api/records", require("./routes/records"));
+app.use("/api/medicines", require("./routes/medicines"));
 
 app.use((_req, res) => res.status(404).json({ message: "Not found" }));
 
@@ -40,6 +44,9 @@ app.use((_req, res) => res.status(404).json({ message: "Not found" }));
 app.use((err, _req, res, _next) => {
   if (err.message === "Not allowed by CORS") {
     return res.status(403).json({ message: err.message });
+  }
+  if (err.name === "ValidationError" || err.name === "CastError") {
+    return res.status(400).json({ message: "Invalid input" });
   }
   console.error(err);
   res.status(500).json({ message: "Server error" });

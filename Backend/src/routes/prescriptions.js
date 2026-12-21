@@ -53,7 +53,7 @@ router.put("/:id", requireRole("doctor"), async (req, res) => {
   const updated = await Prescription.findOneAndUpdate(
     { _id: req.params.id, doctor: req.user.id },
     { medicines: medicines.trim(), notes: typeof notes === "string" ? notes.trim() : "" },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
   if (!updated) return res.status(404).json({ message: "Prescription not found" });
   res.json(updated);

@@ -15,21 +15,27 @@ import DoctorDashboard from "./pages/DoctorDashboard";
 import DoctorPrescriptions from "./pages/DoctorPrescriptions";
 import PatientDashboard from "./pages/PatientDashboard";
 import PatientPrescriptions from "./pages/PatientPrescriptions";
-import ComingSoon from "./components/ComingSoon";
+import Appointments from "./pages/Appointments";
+import Records from "./pages/Records";
+import Medicines from "./pages/Medicines";
+import DoctorPatients from "./pages/DoctorPatients";
 import logo from "./assets/logo.png";
 
 const MENUS = {
   doctor: [
     ["/doctor", "Dashboard", true],
-    ["/doctor/appointments", "My Appointments"],
+    ["/doctor/appointments", "Appointments"],
     ["/doctor/patients", "Patients"],
     ["/doctor/prescriptions", "Prescriptions"],
     ["/doctor/records", "Medical Records"],
+    ["/doctor/medicines", "Medicines"],
   ],
   patient: [
     ["/patient", "Dashboard", true],
+    ["/patient/appointments", "Appointments"],
     ["/patient/prescriptions", "My Prescriptions"],
     ["/patient/records", "My Medical Records"],
+    ["/patient/medicines", "Find Medicines"],
   ],
 };
 
@@ -44,7 +50,7 @@ function Layout({ role, setUser }) {
 
   return (
     <div className="flex h-screen">
-      <div className="w-64 bg-[#0A0E27] text-white p-6 flex flex-col justify-between">
+      <div className="w-64 shrink-0 bg-[#0A0E27] text-white p-6 flex flex-col justify-between overflow-y-auto">
         <div>
           <div className="flex items-center gap-3 mb-10">
             <img src={logo} alt="Harmony Logo" className="w-16 h-16 p-1 rounded-full shadow" />
@@ -98,16 +104,19 @@ function AppRoutes() {
 
       <Route path="/doctor" element={guard("doctor", <Layout role="doctor" setUser={setUser} />)}>
         <Route index element={<DoctorDashboard />} />
-        <Route path="appointments" element={<ComingSoon title="My Appointments" />} />
-        <Route path="patients" element={<ComingSoon title="Patients" />} />
+        <Route path="appointments" element={<Appointments role="doctor" />} />
+        <Route path="patients" element={<DoctorPatients />} />
         <Route path="prescriptions" element={<DoctorPrescriptions />} />
-        <Route path="records" element={<ComingSoon title="Medical Records" />} />
+        <Route path="records" element={<Records role="doctor" />} />
+        <Route path="medicines" element={<Medicines role="doctor" />} />
       </Route>
 
       <Route path="/patient" element={guard("patient", <Layout role="patient" setUser={setUser} />)}>
         <Route index element={<PatientDashboard />} />
+        <Route path="appointments" element={<Appointments role="patient" />} />
         <Route path="prescriptions" element={<PatientPrescriptions />} />
-        <Route path="records" element={<ComingSoon title="My Medical Records" />} />
+        <Route path="records" element={<Records role="patient" />} />
+        <Route path="medicines" element={<Medicines role="patient" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
