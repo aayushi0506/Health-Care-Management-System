@@ -3,9 +3,10 @@ import { useNavigate, Link } from "react-router-dom";
 import api, { errorMessage } from "../api";
 import logo from "../assets/logo.png";
 import PasswordInput from "../components/PasswordInput";
+import { SPECIALIZATIONS } from "../specializations";
 
 function Register() {
-  const [form, setForm] = useState({ name: "", email: "", password: "", role: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "", specialization: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,12 +17,20 @@ function Register() {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
-    if (Object.values(form).some((v) => !v.trim())) return setError("Please fill all fields");
+    const { name, email, password, role, specialization } = form;
+    if ([name, email, password, role].some((v) => !v.trim())) return setError("Please fill all fields");
+    if (role === "doctor" && !specialization) return setError("Please select your specialization");
     if (form.password.length < 8) return setError("Password must be at least 8 characters");
 
     setLoading(true);
     try {
-      await api.post("/auth/register", form);
+      await api.post("/auth/register", {
+        name,
+        email,
+        password,
+        role,
+        ...(role === "doctor" ? { specialization } : {}),
+      });
       setSuccess("Registration successful! Redirecting to login...");
       setTimeout(() => navigate("/"), 1200);
     } catch (err) {
@@ -34,8 +43,8 @@ function Register() {
   const input = "w-full border p-3 rounded-lg focus:ring-2 focus:ring-blue-400 outline-none";
 
   return (
-    <div className="h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-cyan-500">
-      <form onSubmit={handleRegister} className="bg-white p-10 rounded-2xl shadow-xl w-96 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-8">
+      <form onSubmit={handleRegister} className="bg-white p-6 sm:p-10 rounded-2xl shadow-xl w-full max-w-sm text-center">
         <img src={logo} alt="Logo" className="w-20 mx-auto mb-4" />
         <h2 className="text-3xl font-bold mb-6">Register Account</h2>
 
@@ -51,6 +60,14 @@ function Register() {
             <option value="doctor">Doctor</option>
             <option value="patient">Patient</option>
           </select>
+          {form.role === "doctor" && (
+            <select className={input} value={form.specialization} onChange={update("specialization")}>
+              <option value="">What kind of doctor are you?</option>
+              {SPECIALIZATIONS.map((sp) => (
+                <option key={sp} value={sp}>{sp}</option>
+              ))}
+            </select>
+          )}
           <button
             type="submit"
             disabled={loading}

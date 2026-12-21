@@ -24,12 +24,12 @@ export default function DoctorDashboard() {
       .catch(() => {});
   }, []);
 
-  const btn = "px-6 py-3 rounded-xl shadow text-white transition";
+  const btn = "px-5 py-3 rounded-xl shadow text-white transition flex-1 sm:flex-none whitespace-nowrap";
 
   return (
-    <div className="space-y-10">
-      <div className="bg-gradient-to-r from-[#6EC6D9] to-[#8E8CD8] text-white p-10 rounded-2xl shadow-lg">
-        <h1 className="text-4xl font-semibold mb-3">Welcome Dr. {doctorName}</h1>
+    <div className="space-y-6 md:space-y-10">
+      <div className="bg-gradient-to-r from-[#6EC6D9] to-[#8E8CD8] text-white p-6 md:p-10 rounded-2xl shadow-lg">
+        <h1 className="text-2xl md:text-4xl font-semibold mb-3">Welcome Dr. {doctorName}</h1>
         <p className="text-white/90">{today()}</p>
       </div>
 
@@ -40,7 +40,7 @@ export default function DoctorDashboard() {
         <button onClick={() => navigate("/doctor/medicines")} className={`${btn} bg-purple-600 hover:bg-purple-700`}>Manage Medicines</button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 md:gap-8">
         <StatCard title="Total Patients" value={stats.patients} />
         <StatCard title="Upcoming Appointments" value={stats.appointments} />
         <StatCard title="Medical Records" value={stats.records} />

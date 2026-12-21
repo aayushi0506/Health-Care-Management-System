@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import api, { errorMessage } from "../api";
 import { fmtDateTime, localInputValue } from "../utils";
+import { SPECIALIZATIONS } from "../specializations";
 
 const BADGE = {
   pending: "bg-yellow-100 text-yellow-800",
@@ -17,6 +18,7 @@ export default function Appointments({ role }) {
   const [items, setItems] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [form, setForm] = useState({ doctorId: "", date: "", reason: "" });
+  const [specialization, setSpecialization] = useState("");
   const [filter, setFilter] = useState("all");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -39,6 +41,16 @@ export default function Appointments({ role }) {
   }, [load, isDoctor]);
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  // Only list specializations that have at least one doctor, with how many
+  const specCounts = doctors.reduce((m, d) => m.set(d.specialization, (m.get(d.specialization) || 0) + 1), new Map());
+  const specOptions = SPECIALIZATIONS.filter((sp) => specCounts.has(sp));
+  const visibleDoctors = specialization ? doctors.filter((d) => d.specialization === specialization) : doctors;
+
+  const pickSpecialization = (e) => {
+    setSpecialization(e.target.value);
+    setForm({ ...form, doctorId: "" }); // the chosen doctor may not match the new filter
+  };
 
   const book = async (e) => {
     e.preventDefault();
@@ -81,13 +93,19 @@ export default function Appointments({ role }) {
   return (
     <div className="space-y-8">
       {!isDoctor && (
-        <div className="bg-white p-8 rounded-xl shadow">
+        <div className="bg-white p-5 sm:p-8 rounded-xl shadow">
           <h2 className="text-2xl font-bold mb-6">Book an Appointment</h2>
           <form onSubmit={book} className="space-y-4">
+            <select className={input} value={specialization} onChange={pickSpecialization}>
+              <option value="">All specializations</option>
+              {specOptions.map((sp) => (
+                <option key={sp} value={sp}>{sp} ({specCounts.get(sp)})</option>
+              ))}
+            </select>
             <select className={input} value={form.doctorId} onChange={update("doctorId")}>
-              <option value="">Select a doctor</option>
-              {doctors.map((d) => (
-                <option key={d.id} value={d.id}>Dr. {d.name}</option>
+              <option value="">{specialization ? `Select a ${specialization}` : "Select a doctor"}</option>
+              {visibleDoctors.map((d) => (
+                <option key={d.id} value={d.id}>Dr. {d.name} ({d.specialization})</option>
               ))}
             </select>
             <input
@@ -131,7 +149,7 @@ export default function Appointments({ role }) {
           <div className="bg-white p-6 rounded shadow text-gray-500">No appointments to show.</div>
         ) : (
           shown.map((a) => (
-            <div key={a._id} className="bg-white border p-6 mb-4 rounded-xl shadow">
+            <div key={a._id} className="bg-white border p-4 sm:p-6 mb-4 rounded-xl shadow">
               <div className="flex flex-wrap justify-between gap-2">
                 <p className="font-semibold text-lg">{fmtDateTime(a.date)}</p>
                 <span className={`px-3 py-1 rounded-full text-sm capitalize ${BADGE[a.status]}`}>{a.status}</span>

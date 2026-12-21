@@ -68,7 +68,7 @@ export default function DoctorPrescriptions() {
 
   return (
     <div className="space-y-10">
-      <div className="bg-white p-8 rounded-xl shadow">
+      <div className="bg-white p-5 sm:p-8 rounded-xl shadow">
         <h2 className="text-2xl font-bold mb-6">{editingId ? "Edit Prescription" : "Add Prescription"}</h2>
 
         {error && <div className="bg-red-100 text-red-600 p-3 rounded mb-4">{error}</div>}
@@ -105,7 +105,7 @@ export default function DoctorPrescriptions() {
           <p className="text-gray-500">No prescriptions yet.</p>
         ) : (
           prescriptions.map((p) => (
-            <div key={p._id} className="bg-white border p-6 mb-4 rounded shadow">
+            <div key={p._id} className="bg-white border p-4 sm:p-6 mb-4 rounded shadow">
               <p><strong>Patient:</strong> {p.patientEmail}</p>
               <p className="whitespace-pre-line"><strong>Medicines:</strong> {p.medicines}</p>
               {p.notes && <p className="whitespace-pre-line"><strong>Notes:</strong> {p.notes}</p>}

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { SPECIALIZATIONS } = require("../data/specializations");
 
 const userSchema = new mongoose.Schema(
   {
@@ -12,6 +13,8 @@ const userSchema = new mongoose.Schema(
     },
     password: { type: String, required: true },
     role: { type: String, enum: ["doctor", "patient"], required: true },
+    // Only set for doctors
+    specialization: { type: String, enum: SPECIALIZATIONS },
   },
   { timestamps: true }
 );

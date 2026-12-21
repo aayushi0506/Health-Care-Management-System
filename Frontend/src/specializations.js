@@ -1,0 +1,20 @@
+// Keep in sync with Backend/src/data/specializations.js
+export const SPECIALIZATIONS = [
+  "General Physician",
+  "Cardiologist",
+  "Neurologist",
+  "Dermatologist",
+  "Pediatrician",
+  "Orthopedic",
+  "Gynecologist",
+  "Psychiatrist",
+  "ENT Specialist",
+  "Ophthalmologist",
+  "Dentist",
+  "Urologist",
+  "Gastroenterologist",
+  "Pulmonologist",
+  "Endocrinologist",
+  "Oncologist",
+  "Other",
+];

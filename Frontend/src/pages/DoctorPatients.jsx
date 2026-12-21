@@ -23,10 +23,10 @@ export default function DoctorPatients() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h2 className="text-3xl font-bold">My Patients</h2>
+        <h2 className="text-2xl md:text-3xl font-bold">My Patients</h2>
         <input
           placeholder="Search by name or email"
-          className="border p-2 rounded w-64"
+          className="border p-2 rounded w-full sm:w-64"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />

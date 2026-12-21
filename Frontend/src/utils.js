@@ -18,3 +18,10 @@ export const localInputValue = (d) => {
 
 export const isSameLocalDay = (a, b) =>
   a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+// A date-only value (stored as midnight UTC): format in UTC so it never shifts a day
+export const fmtDateOnly = (d) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+// Today's date as YYYY-MM-DD in the user's local time (for <input type="date">)
+export const todayInputValue = () => localInputValue(new Date()).slice(0, 10);

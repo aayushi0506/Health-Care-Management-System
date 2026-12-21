@@ -96,10 +96,10 @@ export default function Medicines({ role }) {
 
   return (
     <div className="space-y-8">
-      <h2 className="text-3xl font-bold">{isDoctor ? "Medicine Inventory" : "Find Medicines"}</h2>
+      <h2 className="text-2xl md:text-3xl font-bold">{isDoctor ? "Medicine Inventory" : "Find Medicines"}</h2>
 
       {isDoctor && (
-        <div className="bg-white p-8 rounded-xl shadow">
+        <div className="bg-white p-5 sm:p-8 rounded-xl shadow">
           <h3 className="text-xl font-bold mb-4">{editingId ? "Edit Medicine" : "Add Medicine"}</h3>
           <form onSubmit={submit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <input placeholder="Name (e.g. Paracetamol 500mg)" className={input} value={form.name} onChange={update("name")} required />

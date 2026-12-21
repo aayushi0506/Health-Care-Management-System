@@ -36,8 +36,8 @@ function Login({ setUser }) {
   };
 
   return (
-    <div className="h-screen flex items-center justify-center bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700">
-      <form onSubmit={handleLogin} className="bg-white p-10 rounded-3xl shadow-2xl w-96 text-center">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-700 px-4 py-8">
+      <form onSubmit={handleLogin} className="bg-white p-6 sm:p-10 rounded-3xl shadow-2xl w-full max-w-sm text-center">
         <div className="flex justify-center mb-4">
           <img src={logo} alt="Logo" className="w-24" />
         </div>

@@ -73,7 +73,7 @@ export default function Records({ role }) {
   return (
     <div className="space-y-10">
       {isDoctor && (
-        <div className="bg-white p-8 rounded-xl shadow">
+        <div className="bg-white p-5 sm:p-8 rounded-xl shadow">
           <h2 className="text-2xl font-bold mb-6">{editingId ? "Edit Medical Record" : "Add Medical Record"}</h2>
           <form onSubmit={submit} className="space-y-4">
             <input
@@ -110,7 +110,7 @@ export default function Records({ role }) {
           <div className="bg-white p-6 rounded shadow text-gray-500">No medical records yet.</div>
         ) : (
           records.map((r) => (
-            <div key={r._id} className="bg-white border p-6 mb-4 rounded-xl shadow">
+            <div key={r._id} className="bg-white border p-4 sm:p-6 mb-4 rounded-xl shadow">
               <div className="flex flex-wrap justify-between gap-2">
                 <p className="font-semibold text-lg">{r.diagnosis}</p>
                 <p className="text-sm text-gray-500">{fmtDate(r.createdAt)}</p>

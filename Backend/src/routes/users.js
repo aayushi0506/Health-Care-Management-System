@@ -5,13 +5,21 @@ const Prescription = require("../models/Prescription");
 const MedicalRecord = require("../models/MedicalRecord");
 const { requireAuth, requireRole } = require("../middleware/auth");
 const { relatedPatientIds } = require("../utils/relations");
+const { DEFAULT_SPECIALIZATION } = require("../data/specializations");
 
 router.use(requireAuth);
 
 // Doctors list (used by patients to book appointments)
 router.get("/doctors", async (_req, res) => {
-  const doctors = await User.find({ role: "doctor" }).select("name").sort({ name: 1 });
-  res.json(doctors.map((d) => ({ id: d._id, name: d.name })));
+  const doctors = await User.find({ role: "doctor" }).select("name specialization").sort({ name: 1 });
+  res.json(
+    doctors.map((d) => ({
+      id: d._id,
+      name: d.name,
+      // doctors who registered before specializations existed
+      specialization: d.specialization || DEFAULT_SPECIALIZATION,
+    }))
+  );
 });
 
 // A doctor's patients: only people they have an appointment/prescription/record with

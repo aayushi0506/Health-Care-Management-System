@@ -4,6 +4,7 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const { jwtSecret } = require("../config/env");
 const { requireAuth } = require("../middleware/auth");
+const { SPECIALIZATIONS } = require("../data/specializations");
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -14,10 +15,16 @@ const signToken = (user) =>
     { expiresIn: "1d" }
   );
 
-const publicUser = (u) => ({ id: u._id, name: u.name, email: u.email, role: u.role });
+const publicUser = (u) => ({
+  id: u._id,
+  name: u.name,
+  email: u.email,
+  role: u.role,
+  specialization: u.specialization,
+});
 
 router.post("/register", async (req, res) => {
-  const { name, email, password, role } = req.body || {};
+  const { name, email, password, role, specialization } = req.body || {};
 
   if (![name, email, password, role].every((v) => typeof v === "string" && v.trim())) {
     return res.status(400).json({ message: "All fields are required" });
@@ -30,13 +37,23 @@ router.post("/register", async (req, res) => {
     return res.status(400).json({ message: "Role must be doctor or patient" });
   }
 
+  if (role === "doctor" && !SPECIALIZATIONS.includes(specialization)) {
+    return res.status(400).json({ message: "Please select your specialization" });
+  }
+
   const normalizedEmail = email.trim().toLowerCase();
   if (await User.exists({ email: normalizedEmail })) {
     return res.status(409).json({ message: "User already exists" });
   }
 
   const hashed = await bcrypt.hash(password, 12);
-  await User.create({ name: name.trim(), email: normalizedEmail, password: hashed, role });
+  await User.create({
+    name: name.trim(),
+    email: normalizedEmail,
+    password: hashed,
+    role,
+    ...(role === "doctor" ? { specialization } : {}),
+  });
   res.status(201).json({ message: "User registered successfully" });
 });
 
